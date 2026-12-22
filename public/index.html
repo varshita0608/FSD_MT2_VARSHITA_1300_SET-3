@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Book Library</title>
+  <style>
+    body { font-family: Arial; margin: 30px; }
+    input, select, button { padding: 6px; margin: 5px; }
+    table { border-collapse: collapse; margin-top: 15px; width: 100%; }
+    th, td { border: 1px solid black; padding: 8px; text-align: left; }
+    th { background-color: lightblue; }
+  </style>
+</head>
+<body>
+  <h1>Book Library</h1>
+
+  <button onclick="addSampleBooks()">Add Sample Books</button>
+  <br>
+
+  <input type="text" id="search" placeholder="Search title or author">
+
+  <select id="category">
+    <option value="">All Categories</option>
+    <option value="Biography">Biography</option>
+    <option value="Fiction">Fiction</option>
+    <option value="Programming">Programming</option>
+    <option value="Science">Science</option>
+    <option value="Self Help">Self Help</option>
+  </select>
+
+  <input type="number" id="maxPrice" placeholder="Max price">
+
+  <button onclick="searchBooks()">Search</button>
+
+  <p id="info"></p>
+
+  <table>
+    <thead>
+      <tr>
+        <th>Title</th>
+        <th>Author</th>
+        <th>Category</th>
+        <th>Price</th>
+        <th>Available</th>
+      </tr>
+    </thead>
+    <tbody id="bookList"></tbody>
+  </table>
+
+  <br>
+  <button onclick="previousPage()">Previous</button>
+  <button onclick="nextPage()">Next</button>
+
+  <script>
+    let page = 1;
+    let totalPages = 1;
+
+    async function loadBooks() {
+      const search = encodeURIComponent(document.getElementById("search").value);
+      const category = encodeURIComponent(document.getElementById("category").value);
+      const maxPrice = document.getElementById("maxPrice").value;
+
+      const url = "/books?search=" + search + "&category=" + category + "&maxPrice=" + maxPrice + "&page=" + page + "&limit=5";
+      const response = await fetch(url);
+      const data = await response.json();
+
+      if (data.error) {
+        document.getElementById("info").innerText = data.error;
+        return;
+      }
+
+      totalPages = data.totalPages;
+
+      let rows = "";
+      for (let book of data.books) {
+        rows += "<tr>";
+        rows += "<td>" + book.title + "</td>";
+        rows += "<td>" + book.author + "</td>";
+        rows += "<td>" + book.category + "</td>";
+        rows += "<td>Rs. " + book.price + "</td>";
+        rows += "<td>" + (book.available ? "Yes" : "No") + "</td>";
+        rows += "</tr>";
+      }
+
+      document.getElementById("bookList").innerHTML = rows;
+      document.getElementById("info").innerText = "Total books: " + data.totalRecords + " | Page " + data.page + " of " + data.totalPages;
+    }
+
+    async function addSampleBooks() {
+      await fetch("/seed");
+      page = 1;
+      loadBooks();
+    }
+
+    function searchBooks() {
+      page = 1;
+      loadBooks();
+    }
+
+    function nextPage() {
+      if (page < totalPages) {
+        page++;
+        loadBooks();
+      }
+    }
+
+    function previousPage() {
+      if (page > 1) {
+        page--;
+        loadBooks();
+      }
+    }
+
+    loadBooks();
+  </script>
+</body>
+</html>

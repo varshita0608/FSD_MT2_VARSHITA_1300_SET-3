@@ -1,0 +1,14 @@
+{
+  "name": "book-library",
+  "version": "1.0.0",
+  "description": "Book library with search, filter and pagination",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "author": "Varshita Singh",
+  "dependencies": {
+    "express": "^5.3.0",
+    "mongoose": "^9.13.6"
+  }
+}
